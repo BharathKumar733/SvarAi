@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceClone AI - Professional Voice Cloning</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+
+<body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fa-solid fa-wave-square"></i>
+                <h1>Svar<span class="gradient-text">Ai</span></h1>
+            </div>
+
+
+
+            <div class="header-controls">
+                <div id="auth-section" class="auth-section">
+                    <!-- Guest View -->
+                    <div id="auth-guest" class="auth-group">
+                        <button class="btn btn-sm btn-outline" onclick="openModal('modal-login')">Log In</button>
+                        <button class="btn btn-sm btn-gradient" onclick="openModal('modal-signup')">Sign Up</button>
+                    </div>
+                    <!-- User View -->
+                    <div id="auth-user" class="auth-group hidden">
+                        <div class="user-dropdown-container">
+                            <div class="user-profile" id="user-menu-btn">
+                                <div class="avatar-circle">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                                <span id="user-display-name" class="user-name">User</span>
+                                <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; margin-left: 5px;"></i>
+                            </div>
+
+                            <!-- Dropdown Menu -->
+                            <div class="dropdown-menu hidden" id="user-dropdown">
+                                <div class="dropdown-header">
+                                    <span>My Voices</span>
+                                </div>
+                                <div id="voices-list" class="dropdown-voice-list">
+                                    <!-- Voices injected here -->
+                                    <div class="dropdown-empty">No saved voices</div>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <div class="dropdown-footer-text">
+                                    Free Tier: Max 2 Voices
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <button id="btn-logout" class="dropdown-item danger">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="backend-status" class="status-badge error">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <main class="workflow-grid">
+
+            <!-- Card 1: Record / Upload -->
+            <div class="card" id="step-1">
+                <div class="card-header">
+                    <div class="step-badge">01</div>
+                    <h2>Voice Input</h2>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="record">Record</button>
+                    <button class="tab-btn" data-tab="upload">Upload</button>
+                </div>
+
+                <!-- Record Tab -->
+                <div class="tab-content active" id="tab-record">
+                    <div class="record-visualizer">
+                        <div id="waveform-recorder"></div>
+                        <div class="timer" id="recording-timer">00:00 / 02:00</div>
+                    </div>
+
+                    <div class="noise-meter">
+                        <span class="quality-label">Microphone Quality</span>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="mic-level" style="width: 0%"></div>
+                        </div>
+                        <span class="quality-text" id="quality-text">Waiting...</span>
+                    </div>
+
+                    <div class="controls-row">
+                        <button id="btn-record" class="btn btn-circle btn-primary-glow">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <button id="btn-stop" class="btn btn-circle btn-secondary" disabled>
+                            <i class="fa-solid fa-stop"></i>
+                        </button>
+                        <button id="btn-play-record" class="btn btn-circle btn-accent" disabled title="Play">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <button id="btn-stop-play" class="btn btn-circle btn-secondary" disabled title="Stop Playback">
+                            <i class="fa-solid fa-stop"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Tab -->
+                <div class="tab-content" id="tab-upload">
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Drag & drop audio file here</p>
+                        <span class="sub-text">WAV, MP3, OGG (Max 2 min)</span>
+                        <input type="file" id="file-input" accept="audio/*" hidden>
+                        <button class="btn btn-outline" onclick="document.getElementById('file-input').click()">Browse
+                            Files</button>
+                    </div>
+                    <div id="file-info" class="file-info hidden">
+                        <i class="fa-solid fa-music"></i>
+                        <span id="filename">filename.wav</span>
+                        <button class="btn-icon" id="btn-clear-file"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <button id="btn-upload-server" class="btn btn-block btn-gradient" disabled>
+                        Upload & Process <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: Cloning -->
+            <div class="card disabled-card" id="step-2">
+                <div class="card-header">
+                    <div class="step-badge">02</div>
+                    <h2>Voice Cloning</h2>
+                </div>
+
+                <div class="cloning-status">
+                    <div id="similarity-hint" class="status-badge similarity-badge hidden"
+                        style="margin-bottom: 1rem; align-self: flex-start;">
+                        <span class="status-dot" style="background: var(--accent);"></span>
+                        <span class="status-text" id="similarity-text">Voice match: ...</span>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="clone-progress" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-text" id="clone-percent">0%</span>
+                    </div>
+
+                    <div class="steps-list">
+                        <div class="step-item" id="step-extract">
+                            <div class="step-icon"><i class="fa-solid fa-fingerprint"></i></div>
+                            <span>Extracting Embeddings</span>
+                            <i class="status-icon fa-regular fa-circle"></i>
+                        </div>
+                        <div class="step-item" id="step-train">
+                            <div class="step-icon"><i class="fa-solid fa-network-wired"></i></div>
+                            <span>Preparing Voice Profile</span>
+                            <i class="status-icon fa-regular fa-circle"></i>
+                        </div>
+                        <div class="step-item" id="step-save">
+                            <div class="step-icon"><i class="fa-regular fa-floppy-disk"></i></div>
+                            <span>Finalizing Voice Profile</span>
+                            <i class="status-icon fa-regular fa-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <button id="btn-clone" class="btn btn-block btn-gradient-success" disabled>
+                        <i class="fa-solid fa-dna"></i> Start Cloning
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3: Synthesis -->
+            <div class="card disabled-card" id="step-3">
+                <div class="card-header">
+                    <div class="step-badge">03</div>
+                    <h2>Generate Speech</h2>
+                </div>
+
+                <div class="input-group">
+                    <textarea id="tts-input" placeholder="Type what you want your clone to say..."></textarea>
+                    <div class="char-count">
+                        <span id="char-current">0</span>/<span id="char-limit">2500</span>
+                    </div>
+                </div>
+
+
+                <div class="emotion-selector">
+                    <label>Emotion / Style</label>
+                    <div class="emotion-pills">
+                        <button class="emotion-pill active" data-emotion="neutral">😐 Natural</button>
+                        <button class="emotion-pill" data-emotion="expressive">😊 Medium_Speed</button>
+                        <button class="emotion-pill" data-emotion="calm">😢 Calm</button>
+                        <button class="emotion-pill" data-emotion="serious">😠 Fast</button>
+                    </div>
+                </div>
+
+                <div class="result-area hidden" id="result-area">
+                    <div class="audio-player-custom">
+                        <button class="btn-play-mini" id="btn-play-result"><i class="fa-solid fa-play"></i></button>
+                        <div id="waveform-result" class="wave-mini"></div>
+                        <span class="time-mini" id="result-time">00:00</span>
+                    </div>
+
+                    <div class="similarity-meter" style="justify-content: center;">
+                        <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+                        <span style="color: var(--text-secondary); margin-left: 8px;">Voice similarity depends on voice
+                            input</span>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="btn-download" class="btn btn-sm btn-outline"><i class="fa-solid fa-download"></i>
+                            Download</button>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <button id="btn-generate" class="btn btn-block btn-gradient" disabled>
+                        Generate Audio <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <!-- Login Modal -->
+        <div id="modal-login" class="modal hidden">
+            <div class="modal-header">
+                <h2>Welcome Back</h2>
+                <button class="btn-close-modal" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-login">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" required placeholder="your@email.com" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="form-input">
+                    </div>
+                    <button type="submit" class="btn btn-block btn-gradient">Log In</button>
+                </form>
+                <p class="modal-footer-text">
+                    Don't have an account? <a href="#" onclick="switchModal('modal-signup')">Sign Up</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Signup Modal -->
+        <div id="modal-signup" class="modal hidden">
+            <div class="modal-header">
+                <h2>Create Account</h2>
+                <button class="btn-close-modal" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-signup">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="signup-username" placeholder="Username" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signup-email" required placeholder="your@email.com" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signup-password" required placeholder="••••••••" class="form-input">
+                    </div>
+                    <button type="submit" class="btn btn-block btn-gradient">Create Account</button>
+                </form>
+                <p class="modal-footer-text">
+                    Already have an account? <a href="#" onclick="switchModal('modal-login')">Log In</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Save Voice Modal -->
+        <div id="modal-save-voice" class="modal hidden">
+            <div class="modal-header">
+                <h2>Save Voice</h2>
+                <button class="btn-close-modal" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-save-voice">
+                    <div class="form-group">
+                        <label>Voice Name</label>
+                        <input type="text" id="save-voice-name" required placeholder="My Awesome Voice"
+                            class="form-input" maxlength="30">
+                    </div>
+                    <div class="modal-actions" style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button type="button" class="btn btn-secondary" id="btn-skip-save"
+                            style="flex: 1; background: var(--surface); color: var(--text-secondary); border: 1px solid var(--border);">Skip</button>
+                        <button type="submit" id="btn-confirm-save" class="btn btn-gradient" style="flex: 1;">Save
+                            Voice</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/wavesurfer.js@6.6.3/dist/wavesurfer.min.js"></script>
+    <!-- Add Microphone plugin for WaveSurfer -->
+    <script src="https://unpkg.com/wavesurfer.js@6.6.3/dist/plugin/wavesurfer.microphone.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.4.0/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+    <script src="js/app.js?v=3"></script>
+</body>
+
+</html>
