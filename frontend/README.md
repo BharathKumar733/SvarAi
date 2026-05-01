@@ -7,11 +7,22 @@ This is the frontend implementation for the Voice Cloning application. It is a p
 1.  **Backend Running**: Ensure your FastAPI backend is running on `http://localhost:8000`.
     ```bash
     # From the backend directory
+    
+    # 1. Create a virtual environment
+    python -m venv venv
+    
+    # 2. Activate the virtual environment
+    # On Windows:
+    .\venv\Scripts\activate
+    # On macOS/Linux:
+    # source venv/bin/activate
+    
+    # 3. Install dependencies
+    pip install -r requirements.txt
+    
+    # 4. Run the backend server
     uvicorn app:app --host 0.0.0.0 --port 8000 --reload
     ```
-uvicorn app:app --reload
-
-
 ## Setup & Running
 
 Since this is a vanilla JS application, you don't need `npm install` or any build tools. However, due to browser security restrictions (CORS and AudioContext), you must serve the files via a local server rather than opening `index.html` directly.
